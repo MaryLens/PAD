@@ -26,20 +26,14 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ImageRepository imageRepository;
 
-    private final LogRepository logRepository;
-    private final DatabaseLoggingAdapter logger;
-
 
     public List<ProductView> getProducts(String title, Long categoryId, Integer maxPrice) {
-        logger.info("Fetching products with title:"+title+", categoryId: "+categoryId+", maxPrice:" + maxPrice);
         List<Product> products = new ArrayList<>();
         try {
             products = productRepository.findAll();
             ProductFilter filter = new StandartProductFilter(new CombinedFilterImpl());
             products = filter.filterProducts(products, title, categoryId, maxPrice);
-            logger.debug("Found {} products after filtering", products.size());
         } catch (Exception e) {
-            logger.error("Error fetching products: {}", e.getMessage());
             throw e;
         }
         return products.stream()
@@ -57,8 +51,6 @@ public class ProductService {
                 images.add(image);
             }
         }
-        product.setImages(images);
-        logger.debug("Product saved successfully: {}", product.getTitle());
         productRepository.save(product);
     }
 
@@ -109,11 +101,7 @@ public class ProductService {
         view.setPrice(decorator.getPrice());
         view.setCategory(product.getCategory());
         view.setOnSale(product.isOnSale());
-        List<ImageDecorator> imageProxies = new ArrayList<>();
-        for (Image image : product.getImages()) {
-            imageProxies.add(new ImageProxy(image.getId(),imageRepository));
-        }
-        view.setImages(imageProxies);
+        view.setImages(product.getImages());
         return view;
     }
 

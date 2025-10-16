@@ -2,9 +2,6 @@ package com.example.cosmiccraft.services;
 
 import com.example.cosmiccraft.models.*;
 import com.example.cosmiccraft.models.enums.OrderStatus;
-import com.example.cosmiccraft.patterns.behavioral.OrderContext;
-import com.example.cosmiccraft.patterns.behavioral.OrderSubject;
-import com.example.cosmiccraft.patterns.behavioral.UserNotificationObserver;
 import com.example.cosmiccraft.repositories.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +14,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderService {
     private final OrderRepository orderRepository;
-    private final OrderSubject orderSubject;
     private final CartService cartService;
 
     public Order createOrderFromCart(User user, Cart cart) {
@@ -38,22 +34,13 @@ public class OrderService {
 
         orderRepository.save(order);
         cart.getItems().clear();
-        orderSubject.addObserver(new UserNotificationObserver(order.getUser()));
-        orderSubject.notifyObservers(order);
         return order;
     }
 
     public void updateStatus(Long orderId, OrderStatus status) {
         Order order = orderRepository.findById(orderId).orElseThrow();
-        OrderContext context = new OrderContext(order.getStatus());
-        if (status == OrderStatus.CANCELLED) {
-            context.cancel(order);
-        } else {
-            context.next(order);
-        }
+        order.setStatus(status);
         orderRepository.save(order);
-        orderSubject.addObserver(new UserNotificationObserver(order.getUser()));
-        orderSubject.notifyObservers(order);
     }
     @Transactional
     public List<Order> findByUser(User user) {

@@ -3,9 +3,6 @@ package com.example.cosmiccraft.controllers;
 import com.example.cosmiccraft.models.Category;
 import com.example.cosmiccraft.models.Product;
 import com.example.cosmiccraft.models.view.ProductView;
-import com.example.cosmiccraft.patterns.behavioral.AdminCommandInvoker;
-import com.example.cosmiccraft.patterns.behavioral.DeleteProductCommand;
-import com.example.cosmiccraft.patterns.behavioral.UpdateProductCommand;
 import com.example.cosmiccraft.repositories.CategoryRepository;
 import com.example.cosmiccraft.repositories.ProductRepository;
 import com.example.cosmiccraft.services.CategoryService;
@@ -78,17 +75,13 @@ public class ProductController {
                                 Product product) {
         product.setId(id);
         Category category = categoryService.getCategoryById(categoryId);
-        AdminCommandInvoker invoker = new AdminCommandInvoker();
-        invoker.setCommand(new UpdateProductCommand(productService,product,files,category));
-        invoker.executeCommand();
+        productService.updateProduct(product, files, category);
         return "redirect:/admin";
     }
 
     @PostMapping("/admin/product/delete/{id}")
     public String deleteProduct(@PathVariable Long id) {
-        AdminCommandInvoker invoker = new AdminCommandInvoker();
-        invoker.setCommand(new DeleteProductCommand(productService,id));
-        invoker.executeCommand();
+        productService.deleteProduct(id);
         return "redirect:/admin";
     }
 

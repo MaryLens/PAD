@@ -1,7 +1,7 @@
 package com.example.cosmiccraft.models.view;
 
 import com.example.cosmiccraft.models.Category;
-import com.example.cosmiccraft.patterns.structural.ImageDecorator;
+import com.example.cosmiccraft.models.Image;
 import lombok.Data;
 
 import java.util.List;
@@ -13,6 +13,6 @@ public class ProductView {
     private String description;
     private int price;
     private Category category;
-    private List<ImageDecorator> images;
+    private List<Image> images;
     private boolean onSale;
 }
